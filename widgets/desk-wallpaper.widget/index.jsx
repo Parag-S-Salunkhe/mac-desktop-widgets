@@ -56,7 +56,7 @@ export const render = ({ output, error, open, busy }, dispatch) => {
   const { go, learn } = actions(info, busy, dispatch);
   return (
     <div>
-      <div className={kicker}>{[(info.source || "").startsWith("Bing") ? "Bing" : "Spotlight", busy ? "loading…" : niceDate(info.added || "")].filter(Boolean).join(" · ")}</div>
+      <div className={kicker}>{[(info.source || "").startsWith("Bing") ? "Bing" : "Spotlight", busy ? "loading…" : niceDate(new Date().toLocaleDateString("en-CA"))].filter(Boolean).join(" · ")}</div>
       <div className={h}>{info.headline}</div>
       {info.place && <div className={pl}><Icon d={PIN} s={12} />{info.place}</div>}
       {open && info.story && <div className={story}>{info.story}<div className={credit} style={{ textShadow: "none" }}>{info.credit}</div></div>}

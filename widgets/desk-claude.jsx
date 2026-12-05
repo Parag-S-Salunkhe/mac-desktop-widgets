@@ -3,7 +3,8 @@
 // (statusline/claude-statusline.py -> ~/Library/Caches/desk-claude/), open/closed from ~/.claude/sessions.
 // Layout: header with today's $ · two rings (5-hour, week) · one line per OPEN session
 // (name · context % · $ · green dot = open, glowing = Claude is working) · "closed N ▾" dropdown for ended sessions (24 h).
-// Plan limits update on each Claude Code reply; claude.ai / desktop-app use shows after the next one.
+// Plan limits = the newest reading per limit from the Claude Code status-line files; they update on each Claude Code reply,
+// claude.ai / desktop-app use shows after the next one. A ring with no reading shows "–" instead of disappearing.
 import { css } from "uebersicht";
 
 export const command = `/usr/bin/python3 "desk-claude.py"`;
@@ -69,15 +70,24 @@ const dot = (c, glow) => ({ flex: "none", width: 6, height: 6, borderRadius: 3, 
   boxShadow: glow ? `0 0 0 2px rgba(124,199,173,0.25), 0 0 8px ${c}` : "none" });
 
 const Limit = ({ label, lim, now }) => {
-  if (!lim) return null;
+  if (!lim) return (
+    <div className={cell} title="no reading yet">
+      <Ring f={0} c={GREEN} />
+      <div>
+        <div className={cval}>–</div>
+        <div className={clab}>{label}</div>
+      </div>
+    </div>
+  );
   const reset = lim.resets_at || 0, done = reset && reset <= now;
   const p = done ? 0 : Number(lim.used_percentage) || 0;
+  const when = reset ? `resets ${new Date(reset * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "no window running";
   return (
-    <div className={cell} title={reset ? `resets ${new Date(reset * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : ""}>
+    <div className={cell} title={`${when} · from Claude Code at ${hm(lim.at)}`}>
       <Ring f={p / 100} c={color(p)} />
       <div>
         <div className={cval}>{p}<span className={unit}>%</span></div>
-        <div className={clab}>{label} · {done ? "reset" : left(reset - now)}</div>
+        <div className={clab}>{label}{reset ? ` · ${done ? "reset" : left(reset - now)}` : ""}</div>
       </div>
     </div>
   );
@@ -110,6 +120,7 @@ export const render = ({ d, showClosed }, dispatch) => {
           {open.map((s, i) => (
             <div key={i} className={row} title={tip(s)}>
               <span className={nm}>{s.name || "(unnamed session)"}</span>
+              {s.bg && <span className={meta} style={{ fontSize: 8.5, letterSpacing: 1.2, color: FAINT }} title="background job (moved off its terminal)">BG</span>}
               <span className={meta}>
                 {s.ctx != null && <span style={{ color: color(s.ctx) }}>{Math.round(s.ctx)}%</span>} · {money(s.cost)}
               </span>

@@ -19,7 +19,7 @@ Set your market in `fetch.py` (`MKT, COUNTRY = "en-US", "US"`): Bing's picture a
 
 ## The caption
 
-Text straight on the photo at the bottom right, right-aligned: a small kicker (source · date), a 30 px light title, 📍 the place, then round ghost buttons. The story stays hidden until you tap (i). It has no dark gradient behind it on purpose: a caption should feel like part of the photo.
+Text straight on the photo at the bottom right, right-aligned: a small kicker (source · today's date), a 30 px light title, 📍 the place, then round ghost buttons. The kicker always shows today's date, also when you step back through earlier pictures with ‹ ›. The story stays hidden until you tap (i). It has no dark gradient behind it on purpose: a caption should feel like part of the photo.
 
 ## How it sets the wallpaper
 

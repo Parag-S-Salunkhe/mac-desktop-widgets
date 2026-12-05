@@ -32,10 +32,18 @@ Claude Code runs your status line command after every reply and sends it a JSON 
 
 The status line script (`statusline/claude-statusline.py`) prints its one line and saves that JSON to `~/Library/Caches/desk-claude/status-<session>.json` (files older than 3 days are removed). The card's script (`desk-claude.py`) reads those files every 15 s.
 
+**Newest reading per limit.** Claude Code's first status-line run after start-up sends only the weekly limit, with no 5-hour value. Taking the newest file whole made the 5-hour ring vanish every time I reopened the terminal. So the card picks the newest reading for each limit separately, across the status files. A ring with no reading at all shows `–` instead of disappearing, and its tooltip says when the number was read.
+
 **Open or closed?** Claude Code keeps one file per running session in `~/.claude/sessions/<pid>.json`, with the session id and a `busy` / `idle` status. A session counts as open only while that process is alive. So:
 
 - **green dot** = open, **glowing green** = Claude is working in it
-- ended sessions move into the **closed ▾** dropdown (last 24 hours, with their $ and when they ended)
+- ended sessions move into the **closed ▾** dropdown (last 24 hours, with their $ and when they ended). Sessions that never ran (no context reading and $0) are left out
+
+**Background jobs.** When a conversation is moved off its terminal into a background job, the files in `~/.claude/sessions/` list the job and the old terminal, and the terminal's file points at the job (`parkedJobId`). The card used to show the same conversation twice and count its cost twice in the today total. Now:
+
+- the job is shown with a small **BG** tag, and the terminal's row is hidden from every list and from today's total, because the job's cost already includes it;
+- the terminal-to-job link is remembered in `~/Library/Caches/desk-claude/parked.json` for 3 days, so the row stays hidden after the terminal closes;
+- "spare" processes that Claude Code starts ahead of time for the next background job are not sessions and are skipped.
 
 ## Install
 

@@ -18,7 +18,7 @@ Before swapping to disk, macOS compresses inactive memory pages in RAM. It's fas
 
 5. <ins>Why does the network show less than my internet speed?</ins>
 
-The live numbers are what's moving **right now** (10 s average), not the line's capacity. The **Speed** button measures capacity.
+The live numbers are what's moving **right now** (10 s average), not the line's capacity. The round **⟳** on the Max speed row measures capacity.
 
 6. <ins>Why can't it show GPU temperature or power?</ins>
 
@@ -38,8 +38,12 @@ No. Claude Code already sends the plan limits, context and cost to the status li
 
 10. <ins>Why does the card show a different % than claude.ai?</ins>
 
-The card shows the last reading Claude Code received. Use on claude.ai or the desktop app counts against the same limits, but the card only sees it after your next Claude Code reply. The header says *as of <time>* when the reading is older than 15 minutes.
+The card shows the last reading Claude Code received. Use on claude.ai or the desktop app counts against the same limits, but the card only sees it after your next Claude Code reply. The header says *as of <time>* when the newest reading is older than 15 minutes.
 
 11. <ins>Is the $ what I pay?</ins>
 
 No. It's what the session would cost at API prices. On a subscription it's useful for comparing sessions, not a bill.
+
+12. <ins>A session shows twice, or a row is tagged BG. Is that a bug?</ins>
+
+BG marks a background job, a conversation that was moved off its terminal. The card shows only the job and hides the old terminal's row, so the conversation and its $ are counted once. If you still see doubles, copy the current `desk-claude.py` and `desk-claude.jsx`.

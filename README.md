@@ -25,12 +25,12 @@ My motive was also to learn how much a Mac tells you with built-in commands only
 | Widget | What it shows |
 |---|---|
 | **Clocks** (`desk-clocks.jsx`) | Big local time in 12-hour format, the date, and up to three more time zones with a sun or moon |
-| **This Mac** (`desk-system.jsx`) | Ring gauges for CPU, GPU and memory (app / system / compressed); network ↓↑ for the connection in use; pressure · swap · busiest app · biggest-memory app; uptime; disk behind a button |
+| **This Mac** (`desk-system.jsx`) | Ring gauges for CPU, GPU and memory (app / system / compressed); network ↓↑ for the connection in use; compact rows for max speed (with a ⟳ button to test it), memory pressure · swap, and top apps by CPU and memory; thermal state and uptime in the header; disk behind a round button |
 | **Apps / Free up** (`desk-memapps.py`) | Your apps ranked by real memory footprint (helpers grouped under their app); quit one with a two-click confirm. **Clear swap** appears only when swap is over 1 GB |
-| **Claude** (`desk-claude.jsx`) | Your Claude plan: 5-hour and weekly limit rings with time to reset; one line per open Claude Code session (name · context % · $ · green dot, glowing while Claude works); closed sessions in a dropdown. Moves down when a stats panel opens |
+| **Claude** (`desk-claude.jsx`) | Your Claude plan: 5-hour and weekly limit rings with time to reset (the newest reading per limit); one line per open Claude Code session (name · context % · $ · green dot, glowing while Claude works; background jobs tagged BG); closed sessions in a dropdown. Moves down when a stats panel opens |
 | **Status line** (`statusline/claude-statusline.py`) | The same numbers on one line at the bottom of Claude Code, and the data source for the card |
-| **Speed** (`desk-speedtest.py`) | One click runs macOS's own `networkQuality` test (~15 s) and keeps the result |
-| **Wallpaper** (`desk-wallpaper.widget/`) | Bing picture of the day in 4K, or a fresh Windows Spotlight picture; magazine-style caption; ‹ › history, ♥ favourites, (i) story, ↗ learn more; keeps the last 30 |
+| **Speed** (`desk-speedtest.py`) | One click on the ⟳ in the Max speed row runs macOS's own `networkQuality` test (~15 s) and keeps the result |
+| **Wallpaper** (`desk-wallpaper.widget/`) | Bing picture of the day in 4K, or a fresh Windows Spotlight picture; magazine-style caption with today's date; ‹ › history, ♥ favourites, (i) story, ↗ learn more; keeps the last 30 |
 
 ## The guide
 
@@ -63,7 +63,7 @@ If you use Claude Code, add the status line too ([Part 5](docs/Part5-Claude-Usag
 - **Answers without opening anything.** The time where your team is, whether the Mac is struggling and which app is to blame, all on the desktop you already look at.
 - **Catches a slow Mac early.** Memory pressure and swap show up before the spinning wheel does, and Free up quits the heaviest app in two clicks.
 - **Shows how much Claude is left.** The 5-hour and weekly limits with a countdown, so you can pace a long task instead of hitting the limit halfway.
-- **Checks the connection before a call.** One click on Speed tells you if the Wi-Fi or the hub is the problem.
+- **Checks the connection before a call.** One click on ⟳ in the Max speed row tells you if the Wi-Fi or the hub is the problem.
 - **Something new every day.** A fresh photo each morning, with its story one click away.
 - **Costs almost nothing.** See below.
 

@@ -27,9 +27,9 @@
 
 ```
 widgets/desk-clocks.jsx              clock + other time zones          refresh 15 s
-widgets/desk-system.jsx              rings, network, summary, panels   refresh 10 s
+widgets/desk-system.jsx              rings, network, status rows, panels   refresh 10 s
 widgets/desk-memapps.py              per-app memory, quit, swap ranking (runs only when a panel is open)
-widgets/desk-speedtest.py            networkQuality test (only when you click Speed)
+widgets/desk-speedtest.py            networkQuality test (only when you click the ⟳ on the Max speed row)
 widgets/desk-wallpaper.widget/       index.jsx (caption + buttons) and fetch.py (download + set wallpaper)
 ```
 

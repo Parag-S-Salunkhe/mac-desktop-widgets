@@ -5,7 +5,9 @@
 // Network speed = byte counters of the en* interfaces (Wi-Fi/Ethernet; VPN utun not added, it would double count),
 // difference between two refreshes, worked out in updateState, per interface. "In use" connection = macOS primary
 // interface (scutil); names from networksetup; Ethernet link speed from ifconfig media (amber under 1 Gb = hub/cable).
-// Speed button = desk-speedtest.py (networkQuality, ~15 s); last result kept in ~/Library/Caches/desk-speedtest.txt.
+// Speed = ⟳ on the MAX SPEED line -> desk-speedtest.py (networkQuality, ~15 s); last result kept in ~/Library/Caches/desk-speedtest.txt.
+// Compact layout: rows under Network = small-caps label left + values right (MAX SPEED / MEMORY / TOP APPS); disk = round
+// button in the header, speed = ⟳ on its line, so the button row is always one line (Clear swap · Apps · Free up).
 import { css, run } from "uebersicht";
 
 export const command = `
@@ -90,8 +92,8 @@ const fmtRate = (b) => (b == null ? ["–", ""] : b >= 1e6 ? [(b / 1e6).toFixed(
 // app name for the one-line summary: drop the maker, long names -> first word, still long -> cut
 const short = (n) => {
   let s = String(n || "").replace(/^(Google|Microsoft|Apple) /, "");
-  if (s.length > 10) s = s.split(/\s+/)[0];
-  return s.length > 10 ? `${s.slice(0, 9)}…` : s;
+  if (s.length > 14) s = s.split(/\s+/)[0];
+  return s.length > 14 ? `${s.slice(0, 13)}…` : s;
 };
 const safe = (s) => String(s).replace(/["$`\\]/g, "");
 const THERM = [["cool", GREEN], ["warm", AMBER], ["hot · slowing", RED], ["very hot", RED], ["very hot", RED]];
@@ -113,23 +115,32 @@ export const className = `
 `;
 
 const kick = css`font-size: 9.5px; font-weight: 500; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(238,241,246,0.66);`;
-const blk = css`margin-top: 10px;`;
-const line = css`display: flex; justify-content: space-between; align-items: baseline;`;
 const lab = css`font-size: 9.5px; font-weight: 500; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(238,241,246,0.66);`;
-const val = css`font-size: 28px; font-weight: 200; letter-spacing: -0.8px; line-height: 1.1; font-variant-numeric: tabular-nums; color: #eef1f6;`;
 const unit = css`font-size: 11px; font-weight: 400; letter-spacing: 0; color: rgba(238,241,246,0.66); margin-left: 3px;`;
 const bar = css`display: flex; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(238,241,246,0.20); margin-top: 6px; gap: 1px;`;
-const sub = css`font-size: 10.5px; font-weight: 400; color: rgba(238,241,246,0.86); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;`;
+// rows under Network: label left in small caps, values right; units + secondary values dimmer, spacing instead of dots
+const krow = css`display: flex; align-items: center; gap: 8px; margin-top: 3px; white-space: nowrap;`;
+const klab = css`flex: none; margin-right: auto; font-size: 8.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(238,241,246,0.6);`;
+const kval = css`min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; font-weight: 400; line-height: 1.3; letter-spacing: 0.1px; color: #eef1f6; font-variant-numeric: tabular-nums;`;
+const ku = css`font-size: 9.5px; color: rgba(238,241,246,0.6); margin-left: 2px;`;
+const GAP = { marginLeft: 9 };
+const DIMV = { marginLeft: 9, color: "rgba(238,241,246,0.66)" };
+const ibtn = css`
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; box-sizing: border-box;
+  border-radius: 999px; cursor: pointer; letter-spacing: 0; text-shadow: none;
+  color: rgba(238,241,246,0.8); background: rgba(0,0,0,0.22); border: 1px solid rgba(238,241,246,0.28);
+  &:hover { background: rgba(0,0,0,0.45); border-color: rgba(238,241,246,0.6); color: #eef1f6; }
+`;
 // compact ring row (CPU / GPU / Memory)
-const ringRow = css`display: flex; justify-content: space-between; align-items: center; margin-top: 10px;`;
+const ringRow = css`display: flex; justify-content: space-between; align-items: center; margin-top: 8px;`;
 const cell = css`display: flex; align-items: center; gap: 7px; text-align: left;`;
 const cval = css`font-size: 22px; font-weight: 200; letter-spacing: -0.6px; line-height: 1; font-variant-numeric: tabular-nums; color: #eef1f6;`;
 const clab = css`font-size: 8.5px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(238,241,246,0.66); margin-top: 3px;`;
-const netRow = css`display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px;`;
+const netRow = css`display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px;`;
 const nval = css`font-size: 15px; font-weight: 300; font-variant-numeric: tabular-nums; color: #eef1f6;`;
-const btns = css`display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 11px;`;
+const btns = css`display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 8px;`;
 const gbtn = css`
-  display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
   color: rgba(238,241,246,0.86); background: rgba(0,0,0,0.22); border: 1px solid rgba(238,241,246,0.28); text-shadow: none;
   &:hover { background: rgba(0,0,0,0.45); border-color: rgba(238,241,246,0.6); color: #eef1f6; }
 `;
@@ -162,7 +173,7 @@ const LIST = ["M9 6h12", "M9 12h12", "M9 18h12", "M4 6h.01", "M4 12h.01", "M4 18
 const SPARK = ["M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z", "M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"];
 const SWAPI = ["M7 4v16", "M3 16l4 4 4-4", "M17 20V4", "M13 8l4-4 4 4"];
 const DRIVE = ["M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "M5 13l2.5-8h9L19 13", "M16.5 16.5h.01"];
-const GAUGE = ["M12 14l4-4", "M3.34 19a10 10 0 1 1 17.32 0"];
+const REFRESH = ["M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5"];
 
 // connection helpers. Port names come from networksetup ("Wi-Fi", "USB 10/100/1000 LAN", "Thunderbolt Bridge"...).
 const SPEEDTEST = `/usr/bin/python3 "desk-speedtest.py"`;
@@ -176,7 +187,7 @@ const kindOf = (name) => {
 const linkOf = (media) => { const n = parseInt(media, 10); return n ? (n >= 1000 ? `${n / 1000} Gb` : `${n} Mb`) : ""; };
 const ago = (ts) => {
   const s = Date.now() / 1000 - Number(ts);
-  return s < 60 ? "just now" : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`;
+  return s < 60 ? "just now" : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
 };
 
 // small ring gauge; segs = [[fraction 0-1, colour], ...] drawn one after another clockwise from the top
@@ -280,11 +291,15 @@ export const render = ({ d, error, showDisk, panel, apps, confirm, rate, rates, 
   const sp = speedNow && (!saved || Number(speedNow[0]) >= Number(saved[0])) ? speedNow : saved;
   const isTesting = testing || !!d.testing;
   const spPath = sp ? (sp[3].startsWith("utun") ? `VPN over ${kindOf(sp[4]) || sp[4]}` : kindOf(sp[4]) || sp[4]) : "";
+  const spShow = !sp ? "" : sp[3].startsWith("utun") ? "via VPN" : spPath === pkind ? "" : `on ${spPath}`; // same as Network line = not repeated
 
   return (
     <div ref={(el) => reportBottom(el)}>
-      <div className={kick} title="macOS heat level; 'hot · slowing' = the Mac is throttling to cool down">
-        <span style={{ color: therm[1] }}><span style={dot(therm[1])} />{therm[0]}</span> · up {first(d.up)}
+      <div className={kick} style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8 }}>
+        <span title="macOS heat level; 'hot · slowing' = the Mac is throttling to cool down">
+          <span style={{ color: therm[1] }}><span style={dot(therm[1])} />{therm[0]}</span> · up {first(d.up)}
+        </span>
+        <span className={`${ibtn} ${showDisk ? gOn : ""}`} onClick={() => dispatch({ type: "TOGGLE_DISK" })} title="Disk space"><Icon d={DRIVE} s={10} w={2.2} /></span>
       </div>
 
       <div className={ringRow}>
@@ -307,44 +322,68 @@ export const render = ({ d, error, showDisk, panel, apps, confirm, rate, rates, 
         </span>
       </div>
       {conns.length > 1 && (
-        <div className={sub} title="macOS sends traffic through the one 'in use' (the higher one in System Settings → Network → ⋯ → Set Service Order). The other stays connected as backup.">
-          {conns.map((u, i) => {
-            const r = (rates || {})[u.dev];
-            const [v, vu] = fmtRate(r && r.down + r.up);
-            return (
-              <span key={u.dev} title={`${u.name} (${u.dev})`}>
-                {i ? " · " : ""}<span style={dot(u.dev === pdev ? GREEN : "rgba(238,241,246,0.4)")} />
-                {kindOf(u.name)} {u.dev === pdev ? "in use" : "standby"} {v} {vu}
+        <div className={krow} title="macOS sends traffic through the one 'in use' (the higher one in System Settings → Network → ⋯ → Set Service Order). The other stays connected as backup.">
+          <span className={klab}>Links</span>
+          <span className={kval}>
+            {conns.map((u, i) => {
+              const r = (rates || {})[u.dev];
+              const [v, vu] = fmtRate(r && r.down + r.up);
+              return (
+                <span key={u.dev} title={`${u.name} (${u.dev})`} style={i ? GAP : null}>
+                  <span style={dot(u.dev === pdev ? GREEN : "rgba(238,241,246,0.4)")} />
+                  {kindOf(u.name)} <span style={{ color: "rgba(238,241,246,0.66)" }}>{u.dev === pdev ? "in use" : "standby"}</span> {v}<span className={ku}>{vu}</span>
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      )}
+      <div className={krow} title={`max speed from macOS's networkQuality test${sp ? ` (tested over ${spPath})` : ""}. Mbps = megabits; 1 MB/s ≈ 8 Mbps. With the VPN on, the test goes through the VPN = what you really get.`}>
+        <span className={klab}>Max speed</span>
+        <span className={kval}>
+          {isTesting ? <span style={{ color: "rgba(238,241,246,0.66)" }}>testing… ~15 s</span>
+            : speedErr ? <span style={{ color: AMBER }}>failed · {speedErr}</span>
+            : sp ? <span>
+                <span style={{ color: GREEN }}>↓</span> {sp[1]} <span style={{ color: BLUE, marginLeft: 3 }}>↑</span> {sp[2]}<span className={ku}>Mbps</span>
+                <span style={GAP}>{sp[5]}<span className={ku}>ms</span></span>
+                {spShow && <span style={DIMV}>{spShow}</span>}
+                <span style={DIMV}>{ago(sp[0])}</span>
               </span>
-            );
-          })}
-        </div>
-      )}
-      {(isTesting || sp || speedErr) && (
-        <div className={sub} title="max speed from macOS's networkQuality test (Mbps = megabits; 1 MB/s ≈ 8 Mbps). With the VPN on, the test goes through the VPN = what you really get.">
-          {isTesting ? "testing max speed… ~15 s"
-            : speedErr ? <span style={{ color: AMBER }}>speed test failed · {speedErr}</span>
-            : <span>max <span style={{ color: GREEN }}>↓</span> {sp[1]} <span style={{ color: BLUE }}>↑</span> {sp[2]} Mbps · {spPath} · {sp[5]} ms · {ago(sp[0])}</span>}
-        </div>
-      )}
-
-      <div className={sub} style={{ marginTop: 8 }}>
-        <span title={`memory pressure: ${pressure[0]} (green normal · amber high · red critical), the real 'is RAM a problem' signal`}>
-          <span style={dot(pressure[1])} /><span style={{ color: pressure[1] }}>{pressure[0]}</span>
+            : <span style={{ color: "rgba(238,241,246,0.66)" }}>not tested</span>}
         </span>
-        {" · "}
-        <span title="swap: memory parked on the disk. Under 1 GB is normal." style={swapCol ? { color: swapCol } : null}>swap {fmtMb(swapMb)}</span>
-        {" · "}
-        <span title={`busiest app right now (CPU): ${topC}`}>{short(topC)} {Math.round(Number(topCp) || 0)}%</span>
-        {" · "}
-        <span title={`app holding the most memory: ${topM} (all its helper processes added up)`}>{short(topM)} {gb(topMb)} GB</span>
+        <span className={`${ibtn} ${isTesting ? gOn : ""}`} onClick={speedTest} title="test the connection's top speed (~15 s, uses some data)"><Icon d={REFRESH} s={9} w={2.6} /></span>
+      </div>
+
+      <div className={krow}>
+        <span className={klab}>Memory</span>
+        <span className={kval}>
+          <span title={`memory pressure: ${pressure[0]} (green normal · amber high · red critical), the real 'is RAM a problem' signal`}>
+            <span style={dot(pressure[1])} /><span style={{ color: pressure[1] }}>{pressure[0]}</span>
+          </span>
+          <span style={GAP} title="swap: memory parked on the disk. Under 1 GB is normal.">
+            <span style={{ color: "rgba(238,241,246,0.66)" }}>swap </span><span style={swapCol ? { color: swapCol } : null}>{fmtMb(swapMb)}</span>
+          </span>
+        </span>
+      </div>
+
+      <div className={krow}>
+        <span className={klab}>Top apps</span>
+        <span className={kval}>
+          <span title={`busiest app right now (CPU): ${topC}`}>{short(topC)} {Math.round(Number(topCp) || 0)}%<span className={ku}>CPU</span></span>
+          <span style={GAP} title={`app holding the most memory: ${topM} (all its helper processes added up)`}>{short(topM)} {gb(topMb)}<span className={ku}>GB</span></span>
+        </span>
       </div>
 
       {showDisk && dTotal > 0 && (
-        <div className={blk}>
-          <div className={line}><span className={lab}>Disk</span><span className={val} style={{ fontSize: 20 }} title="free space macOS reports as available (Finder may add 'purgeable' space on top)">{gbD(dTotal - dUsed)}<span className={unit}>GB free</span></span></div>
-          <div className={bar}><div style={{ width: `${(dUsed / dTotal) * 100}%`, background: color((dUsed / dTotal) * 100) }} /></div>
-          <div className={sub}>used {gbD(dUsed)} of {gbD(dTotal)} GB</div>
+        <div>
+          <div className={krow} title="free space macOS reports as available (Finder may add 'purgeable' space on top)">
+            <span className={klab}>Disk</span>
+            <span className={kval}>
+              {gbD(dTotal - dUsed)}<span className={ku}>GB free</span>
+              <span style={DIMV}>used {gbD(dUsed)} of {gbD(dTotal)} GB</span>
+            </span>
+          </div>
+          <div className={bar} style={{ marginTop: 4 }}><div style={{ width: `${(dUsed / dTotal) * 100}%`, background: color((dUsed / dTotal) * 100) }} /></div>
         </div>
       )}
 
@@ -357,8 +396,6 @@ export const render = ({ d, error, showDisk, panel, apps, confirm, rate, rates, 
         )}
         <span className={`${gbtn} ${panel === "apps" ? gOn : ""}`} onClick={() => openPanel("apps")} title="memory per app"><Icon d={LIST} />Apps</span>
         <span className={`${gbtn} ${panel === "free" ? gOn : ""}`} onClick={() => openPanel("free")} title="quit a big app"><Icon d={SPARK} />Free up</span>
-        <span className={`${gbtn} ${isTesting ? gOn : ""}`} onClick={speedTest} title="test the connection's top speed (~15 s, uses some data)"><Icon d={GAUGE} />Speed</span>
-        <span className={`${gbtn} ${showDisk ? gOn : ""}`} style={{ width: 26, padding: "4px 0", justifyContent: "center", boxSizing: "border-box" }} onClick={() => dispatch({ type: "TOGGLE_DISK" })} title="Disk"><Icon d={DRIVE} s={12} w={2} /></span>
       </div>
 
       {panel && (
